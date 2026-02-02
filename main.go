@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"ascii-art-web/ascii"
 )
 
 func main() {
@@ -16,13 +18,13 @@ func main() {
 
 	// load the ascii standard.txt file
 	file_name := "standard.txt"
-	letterMap, err := RetrieveArt(file_name)
+	letterMap, err := ascii.RetrieveArt(file_name)
 	if err != nil {
 		fmt.Println("Failed to load file: ", err)
 		return
 	}
 
 	// rendering the Art
-	result := RenderAsciiArt(input, letterMap)
+	result := ascii.RenderAsciiArt(input, letterMap)
 	fmt.Print(result)
 }

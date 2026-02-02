@@ -1,4 +1,4 @@
-package main
+package ascii
 
 import (
 	"os"
@@ -10,7 +10,7 @@ func TestRetrieveArt(t *testing.T) {
 	// 1. Setup: Create a temporary mock font file
 	mockData := "\nline1\nline2\nline3\nline4\nline5\nline6\nline7\nline8\n\nnext1\nnext2\nnext3\nnext4\nnext5\nnext6\nnext7\nnext8"
 	tmpFile := "test_font.txt"
-	err := os.WriteFile(tmpFile, []byte(mockData), 0644)
+	err := os.WriteFile(tmpFile, []byte(mockData), 0o644)
 	if err != nil {
 		t.Fatal("Could not create temporary test file")
 	}
