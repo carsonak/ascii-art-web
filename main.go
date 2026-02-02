@@ -103,28 +103,30 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-
-	data := map[string]string{
-		"Text":   text,
-		"Banner": banner,
-		"Art":    asciiArt,
-	}
-	showResultPage(w, data)
+  // ✅ Return ASCII text only
+    w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+    fmt.Fprint(w, asciiArt)
+	// data := map[string]string{
+	// 	"Text":   text,
+	// 	"Banner": banner,
+	// 	"Art":    asciiArt,
+	// }
+	// showResultPage(w, data)
 }
 
-// Helper function to show result page
-func showResultPage(w http.ResponseWriter, data map[string]string) {
-	tmpl, err := template.ParseFiles("templates/index.html")
-	if err != nil {
-		renderError(w, "error:", http.StatusMethodNotAllowed)
-		return
-	}
+// // Helper function to show result page
+// func showResultPage(w http.ResponseWriter, data map[string]string) {
+// 	tmpl, err := template.ParseFiles("templates/index.html")
+// 	if err != nil {
+// 		renderError(w, "error:", http.StatusMethodNotAllowed)
+// 		return
+// 	}
 
-	err = tmpl.Execute(w, data)
-	if err != nil {
-		renderError(w, "Internal server error", http.StatusInternalServerError)
-	}
-}
+// 	err = tmpl.Execute(w, data)
+// 	if err != nil {
+// 		renderError(w, "Internal server error", http.StatusInternalServerError)
+// 	}
+// }
 
 func renderError(w http.ResponseWriter, message string, status int) {
     w.WriteHeader(status)
