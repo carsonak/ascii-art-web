@@ -21,6 +21,9 @@ func main() {
 func setupRoutes() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/ascii-art", asciiHandler)
+	 // Serve CSS & JS
+    fs := http.FileServer(http.Dir("static"))
+    http.Handle("/static/", http.StripPrefix("/static/", fs))
 }
 
 // Handle root URL "/"
