@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ASCII Art Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>ASCII ART WEB</h1>
+
+    <div class="controls">
+        <div class="input-row">
+            <textarea id="textInput" placeholder="Type something..."></textarea>
+
+            <div class="right-controls">
+                <select id="bannerSelect">
+                    <option value="standard">Standard</option>
+                    <option value="shadow">Shadow</option>
+                    <option value="thinkertoy">Thinkertoy</option>
+                </select>
+                <button id="generateBtn">Generate</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="output" id="asciiOutput">Output will appear here…</div>
+
+    <div class="actions">
+        <button id="copyBtn">Copy</button>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
