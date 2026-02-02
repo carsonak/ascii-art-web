@@ -21,9 +21,9 @@ func main() {
 func setupRoutes() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/ascii-art", asciiHandler)
-	 // Serve CSS & JS
-    fs := http.FileServer(http.Dir("static"))
-    http.Handle("/static/", http.StripPrefix("/static/", fs))
+	// Serve CSS & JS
+	fs := http.FileServer(http.Dir("templates"))
+	http.Handle("/templates/", http.StripPrefix("/templates/", fs))
 }
 
 // Handle root URL "/"
@@ -65,8 +65,8 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 	text := r.FormValue("text")
 	text = strings.ReplaceAll(text, "\r\n", "\n")
-    text = strings.ReplaceAll(text, "\r", "\n")
-    text = strings.TrimSpace(text)
+	text = strings.ReplaceAll(text, "\r", "\n")
+	text = strings.TrimSpace(text)
 	banner := r.FormValue("banner")
 
 	if text == "" {
@@ -81,8 +81,8 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 	for i, char := range text {
 		if char == '\n' {
-            continue
-        }
+			continue
+		}
 		if (char < 32 || char > 126) && char != '\n' && char != '\r' {
 			renderError(w,
 				fmt.Sprintf("Invalid character at position %d: '%c'", i+1, char),
@@ -103,9 +103,9 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-  // ✅ Return ASCII text only
-    w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-    fmt.Fprint(w, asciiArt)
+	// ✅ Return ASCII text only
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	fmt.Fprint(w, asciiArt)
 	// data := map[string]string{
 	// 	"Text":   text,
 	// 	"Banner": banner,
@@ -129,18 +129,18 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 // }
 
 func renderError(w http.ResponseWriter, message string, status int) {
-    w.WriteHeader(status)
+	w.WriteHeader(status)
 
-    data := map[string]string{
-        "Error":  message,
-        "Status": fmt.Sprint(status),
-    }
+	data := map[string]string{
+		"Error":  message,
+		"Status": fmt.Sprint(status),
+	}
 
-    tmpl, err := template.ParseFiles("templates/index.html")
-    if err != nil {
-        renderError(w, message, status)
-        return
-    }
+	tmpl, err := template.ParseFiles("templates/index.html")
+	if err != nil {
+		renderError(w, message, status)
+		return
+	}
 
-    tmpl.Execute(w, data)
+	tmpl.Execute(w, data)
 }
