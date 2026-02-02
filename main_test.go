@@ -26,11 +26,12 @@ func TestAsciiHandler(t *testing.T) {
 		formData.Set("text", "Hello")
 		formData.Set("banner", "standard")
 
-		req := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(formData.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		request := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(formData.Encode()))
 
+		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		recorder := httptest.NewRecorder()
-		asciiHandler(recorder, req)
+
+		asciiHandler(recorder, request)
 
 		if recorder.Code != http.StatusOK {
 			t.Errorf("expected status 200, got %v", recorder.Code)
@@ -41,23 +42,23 @@ func TestAsciiHandler(t *testing.T) {
 func TestHomeHandler(t *testing.T) {
 	t.Run("GET / returns 200", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/", nil)
-		rr := httptest.NewRecorder()
+		recorder := httptest.NewRecorder()
 
-		homeHandler(rr, req)
+		homeHandler(recorder, req)
 
-		if rr.Code != http.StatusOK {
-			t.Errorf("expected status 200, got %d", rr.Code)
+		if recorder.Code != http.StatusOK {
+			t.Errorf("expected status 200, got %d", recorder.Code)
 		}
 	})
 
 	t.Run("GET /unknown returns 404", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/unknown", nil)
-		rr := httptest.NewRecorder()
+		recorder := httptest.NewRecorder()
 
-		homeHandler(rr, req)
+		homeHandler(recorder, req)
 
-		if rr.Code != http.StatusNotFound {
-			t.Errorf("expected 404 for invalid path, got %d", rr.Code)
+		if recorder.Code != http.StatusNotFound {
+			t.Errorf("expected 404 for invalid path, got %d", recorder.Code)
 		}
 	})
 }
