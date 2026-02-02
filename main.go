@@ -83,7 +83,7 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	asciiArt, err := ascii.GenerateAsciiArt(text, "banner/"+banner+".txt")
+	asciiArt, err := ascii.GenerateAsciiArt(text, "banners/"+banner+".txt")
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
 			// Banner file not found
