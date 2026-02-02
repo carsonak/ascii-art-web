@@ -29,21 +29,18 @@ func setupRoutes() {
     http.HandleFunc("/ascii-art", asciiHandler)
 	}
 func homeHandler(w http.ResponseWriter, r *http.Request){
-	// Line 1-4: Only allow GET requests for home page
     if r.Method != http.MethodGet {
         // Send 405 Method Not Allowed error
         http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
         return
     }
     
-    // Line 6-9: Only respond to exact root path
     if r.URL.Path != "/" {
         // Send 404 Not Found error
         http.NotFound(w, r)
         return
     }
     
-    // Line 11-16: Load HTML template from file
     tmpl, err := template.ParseFiles("templates/index.html")
     if err != nil {
         // If template file not found, send 404
@@ -51,7 +48,6 @@ func homeHandler(w http.ResponseWriter, r *http.Request){
         return
     }
     
-    // Line 18-19: Execute template with no data (empty form)
     err = tmpl.Execute(w, nil)
     if err != nil {
         // If template rendering fails, send 500 error
@@ -60,35 +56,31 @@ func homeHandler(w http.ResponseWriter, r *http.Request){
 }
 
 func asciiHandler(w http.ResponseWriter, r *http.Request){
-	 /*
-    This function:
-    1. Receives form data (text and banner)
-    2. Calls GenerateAsciiArt() function
-    3. Shows result or error
-    */
-    
-    // Step 1: Only allow POST requests (form submission)
+	
     if r.Method != http.MethodPost{
-        http.Error(w, "Please use the form to submit", 405)
+        http.Error(w, "Method not allowed.Please use POST", http.StatusMethodNotAllowed)
         return
     }
-	// Step 2: Get the form data
     // This reads what user typed in the form
-    r.ParseForm()
+    err:=r.ParseForm()
+    if err != nil {
+        http.Error(w, "Bad request:Could not parse form data", http.StatusBadRequest)
+        return
+    }
     text := strings.TrimSpace(r.FormValue("text"))
     banner := r.FormValue("banner")
     
-    // Step 3: Show what we received (for debugging)
-    fmt.Printf("User submitted: text='%s', banner='%s'\n", text, banner)
+    // // Step 3: Show what we received (for debugging)
+    // fmt.Printf("User submitted: text='%s', banner='%s'\n", text, banner)
     
     // Step 4: Basic validation
     if text == "" {
-        http.Error(w, "Please enter some text", 400)
+        http.Error(w, "Please enter some text", http.StatusBadRequest)
         return
     }
     
     if banner == "" {
-        http.Error(w, "Please select a banner style", 400)
+        http.Error(w, "Please select a banner style", http.StatusBadRequest)
         return
     }
 	 // Step 5: Check for bad characters
@@ -97,7 +89,7 @@ func asciiHandler(w http.ResponseWriter, r *http.Request){
             if char != '\n' && char != '\r' {
                 http.Error(w, 
                     fmt.Sprintf("Invalid character at position %d: '%c'", i+1, char), 
-                    400)
+                    http.StatusBadRequest)
                 return
             }
         }
@@ -111,9 +103,9 @@ func asciiHandler(w http.ResponseWriter, r *http.Request){
     if err != nil {
         // Check what type of error
         if strings.Contains(err.Error(), "not found") {
-            http.Error(w, err.Error(), 404)  // Banner file not found
+            http.Error(w, err.Error(), http.StatusNotFound)  // Banner file not found
         } else {
-            http.Error(w, err.Error(), 500)  // Other error
+            http.Error(w, err.Error(), http.StatusInternalServerError)  // Other error
         }
         return
     }
@@ -131,9 +123,12 @@ func showResultPage(w http.ResponseWriter, data map[string]string) {
     tmpl, err := template.ParseFiles("templates/index.html")
     if err != nil {
         // If no template, show simple result
-       http.Error(w, "error:",http.StatusMethodNotAllowed)
+       http.Error(w, "error:",http.StatusNotFound)
         return
     }
     
-    tmpl.Execute(w, data)
+    err=tmpl.Execute(w, data)
+      if err != nil {
+        http.Error(w, "Internal server error", http.StatusInternalServerError)
+    }
 }
