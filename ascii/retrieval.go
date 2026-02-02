@@ -36,5 +36,6 @@ func RetrieveArt(str string) (map[rune][]string, error) {
 		ascii++
 		lineIndex += charHeight + 1
 	}
+
 	return font, nil
 }
