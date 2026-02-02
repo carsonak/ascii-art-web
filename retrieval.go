@@ -17,7 +17,7 @@ func RetrieveArt(str string) (map[rune][]string, error) {
 	}
 	// split into lines
 	lines := strings.Split(string(data), "\n")
-	// io reads eveything from a stream and returns in bytes
+	// io reads everything from a stream and returns in bytes
 	// strings.Split returns a slice
 
 	if lines[0] == "" {
