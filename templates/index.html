@@ -10,27 +10,33 @@
     <h1>ASCII ART WEB</h1>
 
     <div class="controls">
-        <div class="input-row">
-            <textarea id="textInput" placeholder="Type something..."></textarea>
+       <form class="input-row" method="POST" action="/ascii-art">
+            <textarea
+                name="text"
+                placeholder="Type something..."
+                required
+            ></textarea>
 
             <div class="right-controls">
-                <select id="bannerSelect">
+                <select name="banner">
                     <option value="standard">Standard</option>
                     <option value="shadow">Shadow</option>
                     <option value="thinkertoy">Thinkertoy</option>
                 </select>
-                <button id="generateBtn">Generate</button>
+
+                <button type="submit">Generate</button>
             </div>
-        </div>
+        </form> 
+
     </div>
 
-    <div class="output" id="asciiOutput">Output will appear here…</div>
+    <div class="output" id="asciiOutput">{{.Art}}</div>
 
     <div class="actions">
         <button id="copyBtn">Copy</button>
     </div>
 </div>
 
-<script src="/templates/app.js"></script>
+<!-- <script src="/templates/app.js"></script> -->
 </body>
 </html>

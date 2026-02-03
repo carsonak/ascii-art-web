@@ -21,9 +21,6 @@ func main() {
 func setupRoutes() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/ascii-art", asciiHandler)
-	// Serve CSS & JS
-	fs := http.FileServer(http.Dir("templates"))
-	http.Handle("/templates/", http.StripPrefix("/templates/", fs))
 }
 
 // Handle root URL "/"
@@ -66,7 +63,7 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 	text := r.FormValue("text")
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
-	text = strings.TrimSpace(text)
+
 	banner := r.FormValue("banner")
 
 	if text == "" {
@@ -103,30 +100,21 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-	// ✅ Return ASCII text only
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprint(w, asciiArt)
-	// data := map[string]string{
-	// 	"Text":   text,
-	// 	"Banner": banner,
-	// 	"Art":    asciiArt,
-	// }
-	// showResultPage(w, data)
+
+	data := map[string]string{
+		"Art": asciiArt,
+	}
+	tmpl, err := template.ParseFiles("templates/index.html")
+	if err != nil {
+		renderError(w, "error:", http.StatusMethodNotAllowed)
+		return
+	}
+
+	err = tmpl.Execute(w, data)
+	if err != nil {
+		renderError(w, "Internal server error", http.StatusInternalServerError)
+	}
 }
-
-// // Helper function to show result page
-// func showResultPage(w http.ResponseWriter, data map[string]string) {
-// 	tmpl, err := template.ParseFiles("templates/index.html")
-// 	if err != nil {
-// 		renderError(w, "error:", http.StatusMethodNotAllowed)
-// 		return
-// 	}
-
-// 	err = tmpl.Execute(w, data)
-// 	if err != nil {
-// 		renderError(w, "Internal server error", http.StatusInternalServerError)
-// 	}
-// }
 
 func renderError(w http.ResponseWriter, message string, status int) {
 	w.WriteHeader(status)
