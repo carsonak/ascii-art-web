@@ -133,7 +133,7 @@ func renderError(w http.ResponseWriter, message string, status int) {
 		"Status": fmt.Sprint(status),
 	}
 
-	tmpl, err := template.ParseFiles("templates/index.html")
+	tmpl, err := template.ParseFiles("templates/404.html")
 	if err != nil {
 		renderError(w, message, status)
 		return

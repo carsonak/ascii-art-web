@@ -9,8 +9,8 @@ select a banner style, and instantly see the rendered ASCII art.
 | | |
 | --- | --- |
 | **Andrew Kihara** | [carsoniskihara@gmail.com](carsoniskihara@gmail.com) |
-| **Stephen Jacob** | [] |
-| **Ryan Kikayi** | [] |
+| **Stephen Jacob** | [stephenjacob815@gmail.com](stephenjacob815@gmail.com) |
+| **Ryan Kikayi** | [kikayiryannkim@gmail.com](kikayiryannkim@gmail.com) |
 
 ## Features
 
