@@ -1,27 +1,45 @@
-# ASCII Art Generator
+# ASCII Art Web
 
-A command-line interface (CLI) tool written in Go that converts standard text strings
-into banner-style ASCII art using a font definition file.
-This project demonstrates structured file parsing, rune-based text processing and
-efficient string manipulation.
+A web-based version of the ASCII Art Generator.
+This application provides a graphical user interface (GUI) where users can input text,
+select a banner style, and instantly see the rendered ASCII art.
+
+## Authors
+
+| | |
+| --- | --- |
+| **Andrew Kihara** | [carsoniskihara@gmail.com](carsoniskihara@gmail.com) |
+| **Stephen Jacob** | [] |
+| **Ryan Kikayi** | [] |
 
 ## Features
 
-* **Custom Font Parsing:** Dynamically loads and parses ASCII font definitions from text files.
-* **Multi-line Support:** Correctly handles newline characters (`\n`) in input strings.
-* **Robust Error Handling:** Safely manages file I/O operations and missing arguments.
-* **Unit Testing:** Includes a comprehensive test suite for parsing and rendering logic.
+* **Web Interface**: A clean, responsive UI built with HTML and CSS for easy interaction.
+* **Multiple Banner Styles**: Support for `standard`, `shadow`, and `thinkertoy` font styles.
+* **Real-time Interaction**: An interactive form that processes text input via POST requests.
+* **Error Handling**: Custom error pages for handling 404 (Not Found), 405 (Method Not Allowed), and 400 (Bad Request) status codes.
+* **Input Validation**: Ensures only printable ASCII characters are processed.
 
 ## Project Structure
 
 ```text
 .
-├── main.go             # Entry point: handles CLI arguments and orchestration
-├── retrieval.go        # Logic for parsing the standard.txt font file
-├── render.go           # Core rendering algorithm
-├── standard.txt        # ASCII font definition data
-├── *_test.go           # Unit tests for respective modules
-└── go.mod              # Module definition
+├── ascii/
+│   ├── generator.go      # Orchestrates parsing and rendering logic
+│   ├── render.go         # Core algorithm for stitching ASCII runes
+│   └── retrieval.go      # File I/O for loading banner files
+├── banners/
+│   ├── shadow.txt        # Shadow font definition
+│   ├── standard.txt      # Standard font definition
+│   └── thinkertoy.txt    # Thinkertoy font definition
+├── static/
+│   ├── app.js            # Optional client-side enhancements
+│   └── style.css         # UI styling
+├── templates/
+│   └── index.html        # Main web template
+├── main.go               # Server setup, routing, and HTTP handlers
+└── main_test.go          # Integration tests for HTTP handlers
+
 ```
 
 ## Getting Started
@@ -30,80 +48,40 @@ efficient string manipulation.
 
 * [Go 1.24+](https://go.dev/dl/)
 
-### Installation
+### Running the Server
 
-Clone the repository and navigate to the project directory:
-
-```bash
-git clone <repository-url>
-cd ascii-art
-```
-
-### Usage
-
-Run the program using `go run .` followed by your input text string.
+1. Clone the repository and navigate to the project folder.
+2. Run the server:
 
 ```bash
-$ go run . "Hello World"
- _    _          _   _                __          __                 _       _
-| |  | |        | | | |               \ \        / /                | |     | |
-| |__| |   ___  | | | |   ___          \ \  /\  / /    ___    _ __  | |   __| |
-|  __  |  / _ \ | | | |  / _ \          \ \/  \/ /    / _ \  | '__| | |  / _` |
-| |  | | |  __/ | | | | | (_) |          \  /\  /    | (_) | | |    | | | (_| |
-|_|  |_|  \___| |_| |_|  \___/            \/  \/      \___/  |_|    |_|  \__,_|
-
+go run .
 ```
 
-To build a binary executable:
+3. Open your browser and navigate to: [http://localhost:8080](http://localhost:8080)
 
-```bash
-$ go build -o ascii-art
-$ ./ascii-art "Go Language"
-  _____                 _
- / ____|               | |
-| |  __    ___         | |        __ _   _ __     __ _   _   _    __ _    __ _    ___
-| | |_ |  / _ \        | |       / _` | | '_ \   / _` | | | | |  / _` |  / _` |  / _ \
-| |__| | | (_) |       | |____  | (_| | | | | | | (_| | | |_| | | (_| | | (_| | |  __/
- \_____|  \___/        |______|  \__,_| |_| |_|  \__, |  \__,_|  \__,_|  \__, |  \___|
-                                                  __/ |                   __/ |
-                                                 |___/                   |___/
-```
+## Usage
 
-## Technical Overview
+1. **Enter Text**: Type your message in the text area. You can use multiple lines.
+2. **Select Banner**: Choose between `standard`, `shadow`, or `thinkertoy` from the dropdown menu.
+3. **Generate**: Click the "Generate" button. The server will process your request and display the result in the output box below.
 
-### 1. Font Retrieval (`retrieval.go`)
+## Implementation Details
 
-The program relies on `standard.txt`, which defines characters from ASCII 32 (` `) to 126 (`~`).
-The parser reads this file and constructs a `map[rune][]string`.
+### HTTP Handlers (`main.go`)
 
-* **Structure:** Each character acts as a key in the map.
-* **Value:** The value is a slice of strings representing the character's visual height (fixed at 8 lines).
-* **Logic:** The parser iterates through the file in blocks,
-mapping every 8 lines of text to its corresponding sequential ASCII rune.
+* **`homeHandler`**: Handles `GET` requests to the root path (`/`) and serves the initial HTML form.
+* **`asciiHandler`**: Handles `POST` requests at `/ascii-art`. It retrieves the form data, validates the input, calls the rendering engine, and returns the finished art to the template.
 
-### 2. Rendering Algorithm (`render.go`)
+### Core Logic (`/ascii`)
 
-The rendering engine converts the input string into the final output format.
-
-* **Input Normalization:** The input string is processed to handle escaped newlines (`\n`) correctly.
-* **Line Construction:** For every line of input text, the program iterates 8 times
-(once for each row of the font height).
-* **Concatenation:** Inside this loop, it retrieves the specific row slice for every character in
-the string and appends them horizontally to a `strings.Builder`.
-This effectively "stitches" the characters together row by row.
+The backend logic is decoupled into a package called `ascii`. It reads the requested banner file from the `banners/` directory and maps each character to its 8-line representation before "stitching" them together horizontally.
 
 ## Testing
 
-The project includes an automated test suite (`main_test.go`, `render_test.go`, `retrieval_test.go`) covering CLI arguments, file parsing, and rendering output.
+The project includes unit tests for the ASCII logic and integration tests for the web server handlers.
 
-To run the tests:
+Run the tests using:
 
 ```bash
-go test -v ./...
+go test ./...
 ```
-
-## Test Coverage
-
-* **Integration:** Verifies `main()` handles CLI arguments and `stdout` correctly.
-* **Edge Cases:** Tests empty strings, missing arguments, and file loading errors.
-* **Logic:** Validates that `RetrieveArt` and `RenderAsciiArt` produce expected outputs.
