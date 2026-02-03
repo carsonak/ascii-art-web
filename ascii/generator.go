@@ -7,13 +7,41 @@ import (
 	"strings"
 )
 
-// this function takes a text and banner and return the ascii
+// Parse back-slash escaped characters like '\n'
+func parseEscapes(text string) string {
+	var out strings.Builder
+
+	for i := 0; i < len(text); i++ {
+		if text[i] != '\\' {
+			out.WriteByte(text[i])
+			continue
+		}
+
+		i++
+		if i >= len(text) {
+			out.WriteByte(text[i-1])
+			break
+		}
+
+		switch text[i] {
+		case '\\':
+			out.WriteByte(text[i])
+		case 'n':
+			out.WriteByte('\n')
+		default:
+			out.WriteByte('\\')
+			i--
+		}
+	}
+
+	return out.String()
+}
+
+// Convert ascii text into art
 func GenerateAsciiArt(text, bannerFile string) (string, error) {
-	// check if text is empty
 	banner, _ := strings.CutSuffix(filepath.Base(bannerFile), ".txt")
-	// check if banner file exists
+
 	if _, err := os.Stat(bannerFile); os.IsNotExist(err) {
-		// File doesn't exist
 		return "", fmt.Errorf("Banner '%s' not found", banner)
 	}
 
@@ -22,7 +50,7 @@ func GenerateAsciiArt(text, bannerFile string) (string, error) {
 		return "", fmt.Errorf("Failed to load banner: %v", err)
 	}
 
+	text = parseEscapes(text)
 	result := RenderAsciiArt(text, letterMap)
-	// Step 7: Return the ASCII art
 	return result, nil
 }

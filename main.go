@@ -17,10 +17,14 @@ func main() {
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
 
-// func to setup urls
+// Setup urls
 func setupRoutes() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/ascii-art", asciiHandler)
+
+	// Serve CSS
+	fs := http.FileServer(http.Dir("templates"))
+	http.Handle("/templates/", http.StripPrefix("/templates/", fs))
 }
 
 // Handle root URL "/"
