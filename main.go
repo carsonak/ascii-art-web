@@ -129,11 +129,11 @@ func renderError(w http.ResponseWriter, message string, status int) {
 	w.WriteHeader(status)
 
 	data := map[string]string{
-		"Error":  message,
-		"Status": fmt.Sprint(status),
+		"Message": message,
+		"Status":  fmt.Sprint(status),
 	}
 
-	tmpl, err := template.ParseFiles("templates/404.html")
+	tmpl, err := template.ParseFiles("templates/Error.html")
 	if err != nil {
 		renderError(w, message, status)
 		return
