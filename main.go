@@ -71,7 +71,10 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 		renderError(w, "Please use the form to submit", http.StatusMethodNotAllowed)
 		return
 	}
-
+	if r.URL.Path != "/ascii-art" {
+		renderError(w, "Page not found", http.StatusNotFound)
+		return
+	}
 	err := r.ParseForm()
 	if err != nil {
 		renderError(w, "Bad request:Could not parse form data", http.StatusBadRequest)
@@ -104,12 +107,7 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 	asciiArt, err := ascii.GenerateAsciiArt(text, "banners/"+banner+".txt")
 	if err != nil {
-		if strings.Contains(err.Error(), "not found") {
-			// Banner file not found
-			renderError(w, err.Error(), http.StatusNotFound)
-		} else {
-			renderError(w, err.Error(), http.StatusInternalServerError)
-		}
+		renderError(w, err.Error(), http.StatusInternalServerError)
 
 		return
 	}
