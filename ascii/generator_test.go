@@ -88,4 +88,109 @@ func TestGenerateAsciiArt(t *testing.T) {
 			t.Fatalf("expected %q\ngot %q", expected.String(), out)
 		}
 	})
+
+	t.Run("empty input", func(t *testing.T) {
+		input := ""
+		expected := ""
+
+		output, err := GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+	})
+
+	t.Run("back-slash n", func(t *testing.T) {
+		input := `\n`
+		expected := "\n"
+
+		output, err := GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+
+		input = `\n\n`
+		expected = "\n\n"
+
+		output, err = GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+	})
+
+	t.Run("newline", func(t *testing.T) {
+		input := "\n"
+		expected := "\n"
+
+		output, err := GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		t.Run("newline", func(t *testing.T) {
+			input := "\n"
+			expected := "\n"
+
+			output, err := GenerateAsciiArt(input, fontPath)
+			if err != nil {
+				t.Fatalf("failed to generate: %v", err)
+			}
+
+			if output != expected {
+				t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+			}
+
+			input = "\n\n"
+			expected = "\n\n"
+
+			output, err = GenerateAsciiArt(input, fontPath)
+			if err != nil {
+				t.Fatalf("failed to generate: %v", err)
+			}
+
+			if output != expected {
+				t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+			}
+		})
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+
+		input = "\n\n"
+		expected = "\n\n"
+
+		output, err = GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+	})
+
+	t.Run("unknown character", func(t *testing.T) {
+		input := "©"
+		expected := "?0 \n?1 \n?2 \n?3 \n?4 \n?5 \n?6 \n?7 \n"
+
+		output, err := GenerateAsciiArt(input, fontPath)
+		if err != nil {
+			t.Fatalf("failed to generate: %v", err)
+		}
+
+		if output != expected {
+			t.Errorf("Expected:\n%q\nOutput:\n%q\n", expected, output)
+		}
+	})
 }

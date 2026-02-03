@@ -51,6 +51,20 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func validateText(text string) (index int, r rune) {
+	for index, r = range text {
+		if r == '\n' {
+			continue
+		}
+
+		if r < 32 || r > 126 {
+			return
+		}
+	}
+
+	return 0, 0
+}
+
 // Handle request to generate ascii art
 func asciiHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -66,6 +80,7 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 
 	text := r.FormValue("text")
 	text = strings.ReplaceAll(text, "\r\n", "\n")
+	text = strings.ReplaceAll(text, "\n\r", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
 
 	banner := r.FormValue("banner")
@@ -80,17 +95,11 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for i, char := range text {
-		if char == '\n' {
-			continue
-		}
-		if (char < 32 || char > 126) && char != '\n' && char != '\r' {
-			renderError(w,
-				fmt.Sprintf("Invalid character at position %d: '%c'", i+1, char),
-				http.StatusBadRequest,
-			)
-			return
-		}
+	if i, char := validateText(text); i != 0 {
+		renderError(w,
+			fmt.Sprintf("Invalid character at position %d: '%c'", i+1, char),
+			http.StatusBadRequest,
+		)
 	}
 
 	asciiArt, err := ascii.GenerateAsciiArt(text, "banners/"+banner+".txt")
@@ -105,17 +114,15 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]string{
-		"Art": asciiArt,
-	}
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
 		renderError(w, "error:", http.StatusMethodNotAllowed)
 		return
 	}
 
-	err = tmpl.Execute(w, data)
-	if err != nil {
+	data := map[string]string{"Art": asciiArt}
+
+	if err := tmpl.Execute(w, data); err != nil {
 		renderError(w, "Internal server error", http.StatusInternalServerError)
 	}
 }

@@ -18,7 +18,12 @@ func RenderAsciiArt(input string, letterMap map[rune][]string) string {
 		for i := range characterHeight {
 
 			for _, c := range line {
-				artLine.WriteString(letterMap[c][i])
+				charArt, exists := letterMap[c]
+				if !exists {
+					charArt, _ = letterMap['?']
+				}
+
+				artLine.WriteString(charArt[i])
 			}
 
 			outputLines = append(outputLines, artLine.String())
